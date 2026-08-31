@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Albuk Wi-Fi Access</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f5f7; margin: 0; padding: 20px; color: #333; }
+        .card { max-width: 400px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden; }
+        .header { background: #0a192f; color: #fff; padding: 20px; text-align: center; }
+        .header h2 { margin: 0; font-size: 20px; }
+        .header p { margin: 5px 0 0; font-size: 12px; opacity: 0.8; }
+        .body { padding: 20px; }
+        .payment-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .pay-card { flex: 1; border: 1px solid #e1e4e8; border-radius: 8px; padding: 10px; text-align: center; font-size: 12px; }
+        .pay-card strong { display: block; font-size: 14px; margin-top: 4px; }
+        .mpesa { border-top: 4px solid #28a745; }
+        .airtel { border-top: 4px solid #dc3545; }
+        .field { margin-bottom: 15px; }
+        label { font-size: 11px; font-weight: bold; text-transform: uppercase; color: #666; display: block; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { width: 100%; background: #0066ff; color: #fff; border: none; padding: 14px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        button:disabled { background: #88b5ff; }
+        .status { margin-top: 15px; text-align: center; font-size: 13px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h2>Albuk Wi-Fi</h2>
+        <p>High-Speed Shop & Guest Internet</p>
+    </div>
+    <div class="body">
+        <div class="payment-box">
+            <div class="pay-card mpesa">
+                M-PESA
+                <strong>0180522989</strong>
+            </div>
+            <div class="pay-card airtel">
+                AIRTEL MONEY
+                <strong>0108024017</strong>
+            </div>
+        </div>
+
+        <form id="requestForm">
+            <div class="field">
+                <label>Your Name / House No.</label>
+                <input type="text" id="name" placeholder="e.g. Mary / House B2" required>
+            </div>
+            <div class="field">
+                <label>Phone Number</label>
+                <input type="tel" id="phone" placeholder="0712345678" required>
+            </div>
+            <div class="field">
+                <label>Select Package</label>
+                <select id="package">
+                    <option value="trial">Free 10-Min Trial (1x Daily)</option>
+                    <option value="1hr">1 Hour - Ksh 10</option>
+                    <option value="24hr">24 Hours - Ksh 50</option>
+                </select>
+            </div>
+            <button type="submit" id="submitBtn">Request Access</button>
+        </form>
+        <div id="status" class="status"></div>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const mac = urlParams.get('mac') || '';
+    const ip = urlParams.get('ip') || '';
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzEnn-yGt9xJeUsbZDbc-z0nvf2Wxe6Yeu5Iz4tfGWIOA-0FwfuUSctpMnNhvsoQ2Ma/exec";
+
+    document.getElementById('requestForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const status = document.getElementById('status');
+        
+        btn.disabled = true;
+        status.innerText = "Submitting request...";
+
+        const payload = {
+            action: "requestAccess",
+            name: document.getElementById('name').value,
+            phone: document.getElementById('phone').value,
+            package: document.getElementById('package').value,
+            mac: mac,
+            ip: ip
+        };
+
+        fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(() => {
+            status.style.color = "green";
+            status.innerText = "Request sent! Please complete payment if selecting a paid package.";
+        }).catch(err => {
+            status.style.color = "red";
+            status.innerText = "Failed to send request. Try again.";
+            btn.disabled = false;
+        });
+    });
+</script>
+</body>
+</html>
